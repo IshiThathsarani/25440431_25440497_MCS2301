@@ -19,8 +19,9 @@ from .errors import ParseError
 KEYWORDS = {"let", "in", "fun", "if", "then", "else", "true", "false",
             "and", "or", "not"}
 
-# Add 'xor' (variant 3/8) or 'max' (variant 2/7) here if you need it.
-VARIANT_KEYWORDS: set[str] = set()
+# Our variant (d2 = 7) has the built-in max(e1, e2), so 'max' is a keyword.
+# This means 'max' cannot be used as a variable or function name.
+VARIANT_KEYWORDS: set[str] = {"max"}
 
 # Longest operators first, so '<=' is not read as '<' followed by '='.
 # Identifiers and numbers use ASCII only, the same as the Java kit.

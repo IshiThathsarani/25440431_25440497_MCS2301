@@ -43,6 +43,11 @@ def main(argv: list[str]) -> int:
     except MiniLangError as e:
         print(e)
         return 1
+    except RecursionError:
+        # Under dynamic scoping a function can end up calling itself
+        # (see tests/own/17_dynamic_recursion.ml), so we report it cleanly.
+        print("RUNTIME ERROR: recursion limit exceeded")
+        return 1
     except NotImplementedError as e:
         print(f"NOT IMPLEMENTED: {e}")
         return 3
