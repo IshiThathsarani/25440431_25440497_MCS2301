@@ -1,0 +1,40 @@
+(* MiniLang grammar - group 25440431 / 25440497
+   Variant: d1 = 1, d2 = 7
+     - '^' is left-associative            (d1 is odd)
+     - construct A: modulo  e1 % e2       (row 1/6)
+     - construct B: built-in max(e1, e2)  (row 2/7)
+
+   Precedence and associativity are in the rules themselves.
+   Lowest level first: let / if, or, and, not, comparison, + -, * / %, ^.
+   A rule that mentions itself on the LEFT is left-associative. *)
+
+Program = Expr ;
+
+Expr    = Let | If | Or ;
+
+Let     = "let" IDENT "=" Expr "in" Expr
+        | "let" "fun" IDENT "(" IDENT ")" "=" Expr "in" Expr ;
+
+If      = "if" Expr "then" Expr "else" Expr ;
+
+Or      = Or "or" And                  | And ;
+And     = And "and" Not                | Not ;
+Not     = "not" Not                    | Cmp ;
+Cmp     = Add ( "<" | "==" ) Add       | Add ;    (* non-associative *)
+Add     = Add ( "+" | "-" ) Mul        | Mul ;
+Mul     = Mul ( "*" | "/" | "%" ) Pow  | Pow ;    (* '%' is construct A *)
+Pow     = Pow "^" Atom                 | Atom ;   (* left-associative   *)
+
+Atom    = INT
+        | "true" | "false"
+        | IDENT
+        | IDENT "(" Expr ")"                      (* function call      *)
+        | "max" "(" Expr "," Expr ")"             (* construct B        *)
+        | "(" Expr ")" ;
+
+(* Tokens (from the lexer) *)
+INT     = digit { digit } ;
+IDENT   = letter { letter | digit | "_" } ;       (* but not a keyword  *)
+
+(* Keywords: let in fun if then else true false and or not max
+   Comments run from '#' to the end of the line. *)
